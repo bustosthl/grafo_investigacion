@@ -1,4 +1,4 @@
-# Tramas de investigación · UBACyT
+# Tramas de investigación · UBA
 
 Visor de personas y colaboraciones construido a partir de los listados de proyectos
 vigentes de la Universidad de Buenos Aires de **2021, 2022, 2023, 2024 y 2026**.
@@ -71,8 +71,8 @@ Si se usan equivalencias de personas en `ALIAS_PERSONAS`, pasarlas también medi
 `--aliases ruta/aliases.json` al regenerar el visor. Las unidades académicas nuevas requieren revisar sus
 equivalencias. Para otros financiamientos, completar `Tipo de proyecto` en cada
 fila, definir los multiplicadores de nodos y conexiones y agregarlos a los tipos
-incluidos en la notebook. Actualmente solo se incluye UBACYT (1 y 1); no se han
-asignado pesos a PIP, PICT o PRII. La clave de proyecto es `(tipo, código)`.
+incluidos en la notebook. Esta edición usa multiplicador 1 para nodos y
+conexiones en todos los tipos incorporados. La clave de proyecto es `(tipo, código)`.
 El contrato para integrar otras bases está en [docs/modelo_datos.md](docs/modelo_datos.md).
 
 El generador compara **cada nodo, su prestigio y cada arista con su peso** con los
@@ -106,7 +106,7 @@ que la ejecución del workflow haya terminado correctamente.
 
 ## Datos y documentación
 
-- `bases/raw/` y `bases/clean/` guardan los originales, los CSV revisados y sus índices locales.
+- `bases/raw/` y `bases/clean/` guardan los originales, los CSV revisados y sus índices locales. Los índices indican programa, institución, año y procedencia.
 - `bases/generadas/base_consolidada.csv` contiene la unión depurada de las fuentes incorporadas.
 - `bases/generadas/auditoria_consolidacion/duplicados.csv` documenta las copias descartadas.
 - [Nodos](bases/generadas/grafo/nodos.csv), [conexiones](bases/generadas/grafo/conexiones.csv)

@@ -30,7 +30,9 @@ Node 24 y las dependencias de `web`. El proceso portable también se ejecuta con
 
 1. Guardar el archivo original en `bases/raw/`. Agregar una fila a `raw/index.csv`
    con su `id_fuente`, nombre, descripción, fecha de incorporación, URL, fecha de la
-   fuente y tipo de fecha. Usar el estado `catalogada` mientras sólo se conserve el original.
+   fuente y tipo de fecha. Completar `tipo_proyecto`, `institucion` y `anio_base`.
+   Registrar en `observaciones` el origen del archivo, incluido el scraping cuando corresponda.
+   Usar el estado `catalogada` mientras sólo se conserve el original.
 2. Preparar manualmente el CSV homologado en `bases/clean/` cuando se apruebe la fuente.
    Mantener el nombre base del original y las once columnas del [contrato](modelo_datos.md).
    Guardar como CSV UTF-8, con coma como separador. Tratar los códigos como texto
@@ -58,10 +60,11 @@ La auditoría de la consolidación se actualiza en
 
 La columna `fuente_completa` describe qué integrantes enumera la fuente:
 
-- `completa`: listados PDF de 2021, 2022 y 2023 con integrantes y roles.
-- `sólo dirección y codirección`: Excel oficiales de junio de 2021, febrero de
-  2024 y agosto de 2026, cartelera de Sociología de 2024 y fichas de PDTS de
-  la programación 2014–2017. Las fichas de PDTS sólo enumeran a directores.
+- `completa` identifica una nómina de integrantes. Algunas nóminas incluyen el rol.
+- `sólo dirección y codirección` identifica listados limitados a esos roles y
+  fichas con dirección solamente.
+- `parcial` identifica otros subconjuntos de integrantes. El índice documenta
+  qué informa cada fuente.
 
 “Completa” describe el alcance publicado por la fuente. Los CSV conservan las
 personas efectivamente observadas en cada corte. `fuente_completa` forma parte

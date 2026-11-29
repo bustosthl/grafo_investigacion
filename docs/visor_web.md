@@ -1,4 +1,4 @@
-# Criterios del visor web UBACyT
+# Criterios del visor web de proyectos de investigación
 
 ## Datos y validación
 
@@ -43,7 +43,7 @@ Al desactivarlo quedan exclusivamente las personas cuyo nombre coincide.
 
 El prestigio mantiene su valor acumulado original al filtrar. El peso de cada
 arista se vuelve a calcular por proyectos seleccionados: se suman los multiplicadores
-de conexiones de sus tipos (UBACYT = 1). Los nodos que permanecen solos también se muestran.
+de conexiones de sus tipos (1 para cada tipo en esta edición). Los nodos que permanecen solos también se muestran.
 Las tarjetas de personas distinguen métricas globales y colaboradores de la vista.
 
 Los campos **Mínimo de conexiones** y **Mínimo de proyectos** filtran personas por

@@ -8,7 +8,7 @@ from collections import Counter
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from consolidar_bases import COLUMNAS_CONSOLIDADAS
+from consolidar_bases import COBERTURAS, COLUMNAS_CONSOLIDADAS
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -44,11 +44,10 @@ def canonical_unit(value):
         'MEDICINA':'Medicina',
         'ODONTOLOGIA':'Odontología',
         'PSICOLOGIA':'Psicología',
+        'RECTORADO':'Rectorado',
         '':'Sin unidad informada',
     }
-    if text not in names:
-        raise ValueError(f'Unidad nueva sin equivalencia revisada: {value}')
-    return names[text]
+    return names.get(text, spaces(value))
 
 def load_csv(path):
     with path.open(encoding='utf-8-sig', newline='') as stream:
@@ -96,6 +95,8 @@ def main():
             raise ValueError(f'Falta Tipo de proyecto: {code}')
         if kind not in included_types:
             continue
+        if not spaces(row['Integrante']):
+            continue
         year = int(row['Año del listado'])
         if year not in config['anios']:
             continue
@@ -123,7 +124,7 @@ def main():
         p['raw_units'].add(spaces(row['Unidad académica']))
         p['years'].add(year)
         coverage=row['fuente_completa']
-        assert coverage in ['completa','sólo dirección y codirección']
+        assert coverage in COBERTURAS
         p['coverage'].add(coverage)
         member = p['members'].setdefault(index, {'roles':set(), 'years':set(), 'observations':set()})
         member['observations'].add((year,coverage,role_ids[canonical_role]))
@@ -183,7 +184,7 @@ def main():
                  'projectTypeWeights':{kind:config['pesos_tipo'][kind] for kind in sorted(included_types)}, 'roleScores':config['puntos_rol'],
                  'sourceHashes':{'consolidada':config['hash_base_entrada'], 'nodes':sha(source/'nodos.csv'), 'edges':sha(source/'conexiones.csv')},
                  'sources':sorted(sources,key=lambda s:s['year'])},
-        'coverages':['completa','sólo dirección y codirección'], 'roles':roles, 'units':units, 'types':sorted({kind for kind,_ in projects}),'nodes':output_nodes, 'projects':output_projects,
+        'coverages':list(COBERTURAS), 'roles':roles, 'units':units, 'types':sorted({kind for kind,_ in projects}),'nodes':output_nodes, 'projects':output_projects,
         'edges':[[a,b,w] for (a,b),w in sorted(edges.items())]
     }
     path = ROOT/'web/public/data/graph.json'

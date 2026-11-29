@@ -1,4 +1,4 @@
-# Criterios del grafo de proyectos UBACyT
+# Criterios del grafo de proyectos de investigación
 
 ## Base y duplicados
 
@@ -16,8 +16,9 @@ conservadas. Los registros de distintas fuentes o años conservan su procedencia
 La notebook del grafo vuelve a comprobar la misma clave y lee el consolidado
 sin modificarlo.
 
-Las filas de otros programas se conservan en el consolidado y se registran en el
-detalle de exclusiones, porque el grafo actual incluye sólo UBACyT.
+El grafo incluye las participaciones de los programas presentes. Las fichas de
+proyectos con integrante vacío se conservan en el consolidado y se registran en
+`filas_sin_integrante.csv` en la auditoría del grafo.
 
 ## Personas y proyectos
 
@@ -71,8 +72,9 @@ aporta 1 punto cuando no hay un rol de mayor puntaje para esa persona-proyecto.
 `prestigio(persona) = suma por proyecto distinto de
 máximo puntaje de rol observado × multiplicador de nodos del tipo de proyecto`.
 
-La notebook se detiene y muestra los roles que no tengan un puntaje definido.
-Un rol nuevo no recibe cero ni se interpreta automáticamente como otro rol.
+Los roles adicionales incorporados tienen 1 punto provisional. Sus etiquetas
+y sus puntajes están en la notebook y en el filtro del visor. La notebook
+se detiene y muestra los roles nuevos que requieran un puntaje.
 
 ## Conexiones y peso
 
@@ -82,7 +84,7 @@ sola vez en el CSV. Hay una conexión cuando comparten al menos un proyecto.
 `peso(persona A, persona B) = suma de los multiplicadores de conexiones de los
 proyectos distintos que comparten`.
 
-Con la configuración actual, cada proyecto UBACyT compartido suma **1**.
+Con la configuración actual, cada proyecto compartido suma **1**.
 Compartir el mismo proyecto en dos o tres años sigue sumando 1. La cantidad de
 roles o de filas de una persona dentro del proyecto tampoco aumenta ese peso.
 El atributo `peso` pertenece a la conexión. Se conservan también los nodos
@@ -90,14 +92,15 @@ aislados, aunque no aparezcan en el archivo de conexiones.
 
 ## Otros tipos de proyecto
 
-Por ahora solo se incluye `UBACYT`. En `PESOS_TIPO_PROYECTO` sus multiplicadores
-son `nodos = 1` y `conexiones = 1`.
+En `PESOS_TIPO_PROYECTO`, los tipos de esta edición tienen multiplicadores
+`nodos = 1` y `conexiones = 1`. Esta ponderación puede ajustarse por tipo.
 
 Para incorporar otros tipos:
 
 1. Informar `Tipo de proyecto` explícitamente en cada fila (`PIP`, `PICT`, `PRII`, etc.).
 2. Definir explícitamente sus multiplicadores de nodos y conexiones.
-3. Agregar el tipo a `TIPOS_INCLUIDOS`.
+3. Usar `TIPOS_INCLUIDOS = None` para procesar los tipos presentes, o agregar el
+   tipo a una selección explícita.
 4. Asignar puntaje a los roles nuevos que la notebook señale.
 
 El valor explícito de `Tipo de proyecto` identifica el financiamiento. La

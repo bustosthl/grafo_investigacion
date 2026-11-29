@@ -29,7 +29,7 @@ COLUMNAS_INDICE_RAW = [
 COLUMNAS_INDICE_CLEAN = COLUMNAS_INDICE_RAW + [
     "observaciones", "filas_entrada", "filas_salida", "filas_descartadas",
 ]
-COBERTURAS = {"completa", "sólo dirección y codirección"}
+COBERTURAS = ("completa", "sólo dirección y codirección", "parcial")
 
 
 def leer_csv(ruta, columnas, *, encabezado_exacto):
@@ -117,7 +117,7 @@ def validar_catalogos(raw, clean):
 
 
 def validar_fila(fila, lugar):
-    for columna in ("Código proyecto", "Integrante", "Tipo de proyecto"):
+    for columna in ("Código proyecto", "Tipo de proyecto"):
         if not fila[columna].strip():
             raise ValueError(f"{lugar}: falta {columna}")
     if fila["fuente_completa"] not in COBERTURAS:

@@ -116,11 +116,13 @@ test('grafo real: todo el rango, incluidos ambos máximos, se puede utilizar',()
 test('cobertura y rol coinciden en la misma observación, sin trasladar equipos',()=>{
  const d={...mixed,projects:[['P',['Prueba'],[0],[
  [0,[0,1],[2023,2024],[[2023,'completa',1],[2024,'sólo dirección y codirección',0]]],
- [1,[1],[2023],[[2023,'completa',1]]],
+ [1,[1],[2023,2024],[[2023,'completa',1],[2024,'parcial',1]]],
  [2,[0],[2024],[[2024,'sólo dirección y codirección',0]]]
- ],[2023,2024],[],'UBACYT',['completa','sólo dirección y codirección']]]};
+ ],[2023,2024],[],'UBACYT',['completa','sólo dirección y codirección','parcial']]]};
  assert.deepEqual(filterGraph(d,{coverages:['sólo dirección y codirección']}).nodes,[0,2]);
  assert.deepEqual(filterGraph(d,{coverages:['completa'],roles:['0']}).nodes,[]);
  assert.deepEqual(filterGraph(d,{coverages:['completa']}).nodes,[0,1]);
  assert.deepEqual(filterGraph(d,{coverages:['completa','sólo dirección y codirección']}).nodes,[0,1,2]);
+ assert.deepEqual(filterGraph(d,{coverages:['parcial'],roles:['1']}).nodes,[1]);
+ assert.deepEqual(filterGraph(d,{coverages:['parcial'],roles:['0']}).nodes,[]);
 });

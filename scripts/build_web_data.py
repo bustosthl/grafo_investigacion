@@ -1,12 +1,14 @@
-"""Construye el visor desde el Excel y coteja TODAS las personas y conexiones.
+"""Construye el visor desde la base consolidada y coteja TODAS las personas y conexiones.
 
-Ejecutar después de la notebook. No modifica el Excel ni los CSV originales.
+Ejecutar después de la notebook. Lee la base consolidada y los derivados del grafo.
 """
 from __future__ import annotations
 import argparse, csv, hashlib, itertools, json, math, re, unicodedata
-from collections import defaultdict, Counter
+from collections import Counter
 from pathlib import Path
-import openpyxl
+from urllib.parse import urlsplit
+
+from consolidar_bases import COLUMNAS_CONSOLIDADAS
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -54,11 +56,14 @@ def load_csv(path):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--excel', type=Path, default=ROOT/'output/xlsx/UBACYT-consolidado-2021-2022-2023.xlsx')
+    parser.add_argument('--csv', type=Path, default=ROOT/'bases/generadas/base_consolidada.csv')
     parser.add_argument('--aliases', type=Path, help='JSON con las mismas equivalencias de ALIAS_PERSONAS en la notebook')
     args = parser.parse_args()
-    source = ROOT/'output/grafos/ubacyt'
+    source = ROOT/'bases/generadas/grafo'
     config = json.loads((source/'ultima_ejecucion.json').read_text(encoding='utf-8'))
+    sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
+    if sha(args.csv) != config['hash_base_entrada']:
+        raise ValueError('El consolidado cambió. Ejecutá la notebook del grafo antes de generar el visor.')
     included_types=set(config['tipos_incluidos'])
     for kind in included_types:
         weights=config['pesos_tipo'].get(kind,{})
@@ -66,7 +71,7 @@ def main():
             raise ValueError(f'Falta definir la ponderación de nodos y conexiones para {kind}.')
     aliases = json.loads(args.aliases.read_text(encoding='utf-8')) if args.aliases else {}
     aliases = {spaces(k).upper(): spaces(v).upper() for k,v in aliases.items()}
-    node_csv = load_csv(source/'nodos_ubacyt.csv')
+    node_csv = load_csv(source/'nodos.csv')
     nodes = sorted(node_csv, key=lambda n: n['Id'])
     ids = {row['Id']: i for i,row in enumerate(nodes)}
     assert len(ids) == len(nodes), 'IDs de personas repetidos'
@@ -74,15 +79,17 @@ def main():
     role_ids = {value: i for i,value in enumerate(roles)}
     projects = {}
     years = set()
-    wb = openpyxl.load_workbook(args.excel, read_only=True, data_only=True)
-    rows = wb['Datos'].iter_rows(values_only=True)
-    columns = next(rows)
-    if 'Tipo de proyecto' not in columns:
-        raise ValueError('Falta Tipo de proyecto en el Excel. Migrar la base histórica antes de generar el visor.')
     seen = set()
     source_rows = 0
-    for values in rows:
-        row = dict(zip(columns, values))
+    catalog = {entry['id_fuente']: entry for entry in load_csv(ROOT/'bases/clean/index.csv')}
+    with args.csv.open(encoding='utf-8-sig', newline='') as stream:
+        rows = csv.DictReader(stream)
+        if rows.fieldnames != list(COLUMNAS_CONSOLIDADAS):
+            raise ValueError('El consolidado no tiene las columnas esperadas. Ejecutá la notebook de consolidación.')
+        rows = list(rows)
+    source_observations = set()
+    duplicate_fields = config['clave_duplicados']
+    for row in rows:
         code = spaces(row['Código proyecto']).upper()
         kind = spaces(row['Tipo de proyecto']).upper()
         if not kind:
@@ -93,9 +100,13 @@ def main():
         if year not in config['anios']:
             continue
         source_rows += 1
-        exact = tuple(row[c] for c in ['Año del listado','Código proyecto','Convocatoria','Integrante','Rol integrante','Título del proyecto','Unidad académica','Tipo de proyecto','fuente_completa'])
-        assert exact not in seen, 'Ejecutar primero la deduplicación de la notebook'
+        exact = tuple(year if column == 'Año del listado' else row[column]
+                      for column in duplicate_fields)
+        if exact in seen:
+            source_rows -= 1
+            continue
         seen.add(exact)
+        source_observations.add((row['id_fuente'], kind, year, row['fuente_completa']))
         name = spaces(row['Integrante']).upper()
         name = aliases.get(name, name)
         pid = person_id(name)
@@ -119,7 +130,8 @@ def main():
         member['roles'].add(role_ids[canonical_role])
         member['years'].add(year)
         years.add(year)
-    wb.close()
+    if source_rows != config['filas_grafo']:
+        raise ValueError('El recuento de la base y la ejecución del grafo difiere.')
     units = sorted({u for p in projects.values() for u in p['units']})
     unit_ids = {value: i for i,value in enumerate(units)}
     prestige = Counter()
@@ -140,7 +152,7 @@ def main():
     for i,n in enumerate(nodes):
         assert prestige[i] == float(n['prestigio']), f'Prestigio distinto: {n["Label"]}'
     expected = Counter()
-    for e in load_csv(source/'conexiones_ubacyt.csv'):
+    for e in load_csv(source/'conexiones.csv'):
         assert e['Type'] == 'Undirected'
         a,b = sorted((ids[e['Source']], ids[e['Target']]))
         assert a != b and (a,b) not in expected
@@ -152,23 +164,24 @@ def main():
         degree[a] += 1; degree[b] += 1
         strength[a] += weight; strength[b] += weight
     output_nodes = [[n['Id'], n['Label'], float(n['prestigio']), degree[i], strength[i], project_counts[i]] for i,n in enumerate(nodes)]
-    sha = lambda p: hashlib.sha256(p.read_bytes()).hexdigest()
-    catalog = json.loads((ROOT/'fuentes-ubacyt.json').read_text(encoding='utf-8'))
-    observed={(kind,o[0],o[1]) for (kind,_),p in projects.items() for member in p['members'].values() for o in member['observations']}
-    sources=[]
-    for e in catalog['entries']:
-        kind=e.get('project_type','UBACYT').upper()
-        coverage='completa' if e.get('level')=='integrantes' else 'sólo dirección y codirección'
-        if (kind,e['year'],coverage) in observed and e.get('level') in ['integrantes','proyectos']:
-            sources.append({'year':e['year'],'url':e['url'],'type':kind,'coverage':coverage})
-    assert observed <= {(s['type'],s['year'],s['coverage']) for s in sources}, 'Falta registrar una fuente anual y su cobertura en el catálogo'
+    sources = []
+    for source_id, kind, year, coverage in sorted(source_observations, key=lambda entry: (entry[2], entry[0], entry[1], entry[3])):
+        entry = catalog.get(source_id)
+        if entry is None or entry['estado'] != 'incorporada':
+            raise ValueError(f'Falta la fuente incorporada {source_id} en bases/clean/index.csv.')
+        url = entry['url'].strip()
+        if url and (urlsplit(url).scheme not in ('http', 'https') or not urlsplit(url).netloc):
+            raise ValueError(f'URL inválida en el índice de fuentes: {source_id}.')
+        sources.append({'id_fuente': source_id, 'year': year, 'url': url, 'type': kind, 'coverage': coverage})
+    if sha(args.csv) != config['hash_base_entrada']:
+        raise ValueError('La base consolidada cambió durante la lectura.')
     output = {
         'schemaVersion':3,
         'meta': {'years':sorted(years), 'nodes':len(nodes), 'edges':len(edges), 'projects':len(projects),
                  'memberships':sum(len(p['members']) for p in projects.values()), 'sourceRows':source_rows,
                  'totalPrestige':sum(prestige.values()), 'totalEdgeWeight':sum(edges.values()),
                  'projectTypeWeights':{kind:config['pesos_tipo'][kind] for kind in sorted(included_types)}, 'roleScores':config['puntos_rol'],
-                 'sourceHashes':{'excel':sha(args.excel), 'nodes':sha(source/'nodos_ubacyt.csv'), 'edges':sha(source/'conexiones_ubacyt.csv')},
+                 'sourceHashes':{'consolidada':config['hash_base_entrada'], 'nodes':sha(source/'nodos.csv'), 'edges':sha(source/'conexiones.csv')},
                  'sources':sorted(sources,key=lambda s:s['year'])},
         'coverages':['completa','sólo dirección y codirección'], 'roles':roles, 'units':units, 'types':sorted({kind for kind,_ in projects}),'nodes':output_nodes, 'projects':output_projects,
         'edges':[[a,b,w] for (a,b),w in sorted(edges.items())]

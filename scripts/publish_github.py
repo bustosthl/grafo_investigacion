@@ -23,6 +23,20 @@ def api(path, method='GET', body=None, check=True):
     result=command(args,json.dumps(body) if body is not None else None,check=check)
     return result, json.loads(result.stdout) if result.returncode==0 and result.stdout.strip() else None
 
+RUTAS_LOCALES = (
+    'output/xlsx', 'output/pdf', 'bases/raw', 'bases/clean',
+    'bases/generadas/base_consolidada.csv', 'bases/generadas/grafo/auditoria', 'local',
+    ':(glob)**/*.local.cmd',
+)
+
+
+def comprobar_datos_locales():
+    incluidos = command(['git', 'ls-files', '--', *RUTAS_LOCALES]).stdout.strip()
+    historico = command(['git', 'log', '--format=%H', 'HEAD', '--', *RUTAS_LOCALES]).stdout.strip()
+    if incluidos or historico:
+        raise RuntimeError('Hay datos de trabajo locales en Git. Revisá los archivos antes de publicar.')
+
+
 def main():
     _,user=api('user')
     if user['login'] != 'bustosthl':
@@ -30,7 +44,7 @@ def main():
     root=command(['git','rev-parse','--show-toplevel']).stdout.strip()
     assert Path(root).resolve()==ROOT, 'Repositorio local incorrecto'
     assert command(['git','branch','--show-current']).stdout.strip()=='main', 'Publicar desde main'
-    assert not command(['git','log','--format=%H','main','--','output/xlsx']).stdout.strip(), 'El historial de main incluye Excel de trabajo. Usar el historial público antes de publicar.'
+    comprobar_datos_locales()
     assert command(['git','status','--porcelain','--untracked-files=no']).stdout.strip()=='', 'Hay cambios sin confirmar'
     remote=command(['git','remote','get-url','origin']).stdout.strip()
     assert remote=='https://github.com/'+REPO+'.git', 'Destino remoto incorrecto'

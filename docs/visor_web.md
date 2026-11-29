@@ -2,11 +2,11 @@
 
 ## Datos y validación
 
-El visor parte del Excel depurado y de los CSV generados por la notebook. No hay
+El visor parte del CSV consolidado y de los CSV generados por la notebook. No hay
 muestreo, recorte de equipos ni exclusión de componentes pequeños. Se conservan
 personas aisladas si un filtro deja un solo integrante de un grupo.
 
-`scripts/build_web_data.py` reconstruye las participaciones del Excel, aplica la
+`scripts/build_web_data.py` reconstruye las participaciones del CSV consolidado, aplica la
 misma identidad por nombre y los mismos puntajes del último procesamiento de la
 notebook. Compara exactamente todos los nodos y prestigios y todas las aristas y
 pesos contra los CSV. Comprueba duplicados exactos de origen, roles, IDs y fuentes.
@@ -18,7 +18,7 @@ El PDF usa 50 variantes de escritura para las 14 unidades académicas: por ejemp
 `FAC. DE CS. SOCIALES`, `FACULTAD DE CIENCIAS SOCIALES` y `CIENCIAS SOCIALES`.
 El desplegable agrupa equivalencias explícitas en `canonical_unit` del generador.
 Se equiparan prefijos, abreviaturas, tildes y tres erratas claras: `DISSEÑO`,
-`NATURALESS` e `INGENIERÏA`. No se modifica el Excel. Las denominaciones originales
+`NATURALESS` e `INGENIERÏA`. Las denominaciones originales
 se conservan por proyecto en el JSON web (`project[5]`). Una unidad desconocida
 produce un error para que se revise antes de incorporarla.
 
@@ -56,7 +56,7 @@ búsqueda por nombre. El límite es inclusivo: un mínimo de 10 conserva valores
 
 Cada campo admite cualquier entero desde 0 hasta el máximo observado, calculado
 automáticamente al cargar los datos. En la base actual los rangos son **0–75
-conexiones** y **0–5 proyectos**. Cero o un campo vacío no restringen. No se aceptan
+conexiones** y **0–6 proyectos**. Cero o un campo vacío no restringen. No se aceptan
 negativos, decimales ni valores superiores al máximo: el visor muestra un aviso y
 conserva la última vista válida hasta corregir el número. “Limpiar” restablece ambos
 mínimos a cero. Las aristas entre personas excluidas se ocultan; los pesos entre
@@ -114,33 +114,33 @@ en un Web Worker para no bloquear la interacción. La publicación mediante GitH
 Actions verifica todos los datos procesados y recalcula las posiciones. El
 workflow utiliza el lockfile y versiones exactas de las dependencias principales.
 
-El Excel de trabajo permanece local y no se publica. `scripts/validate_web_data.py`
-usa únicamente los CSV, el JSON y la configuración procesada: reconstruye todos
-los pares compartidos por proyecto y los prestigios por rol y comprueba personas,
-conexiones, pesos, grados, participaciones y hashes. Así la publicación no requiere
-acceso al consolidado completo. La regeneración desde el Excel se ejecuta localmente
-con la notebook y `scripts/build_web_data.py` antes de subir nuevos datos procesados.
+Los originales, los CSV por fuente y el consolidado permanecen en la copia local.
+`scripts/validate_web_data.py` usa `web/public/data/graph.json` y los CSV del
+grafo con su resumen en `bases/generadas/grafo/`. Reconstruye los pares que
+comparten proyecto y los prestigios por rol y comprueba personas, conexiones,
+pesos, grados, participaciones y huellas de los archivos. La validación de GitHub
+Actions usa estos resultados versionados. Las notebooks y `scripts/build_web_data.py`
+regeneran esos resultados localmente antes de publicar.
 
-`web/public/data/graph.json` (schemaVersion 2) usa arrays compactos para reducir la transferencia:
+`web/public/data/graph.json` (schemaVersion 3) usa arrays compactos para reducir la transferencia:
 
 - `nodes`: `[Id, nombre, prestigio, grado, grado ponderado, cantidad de proyectos,
   xForce, yForce, xCentralidad, yCentralidad]`.
 - `projects`: `[código, títulos originales normalizados en espacios, índices de
-  unidades canónicas, miembros, años, denominaciones originales de unidad, tipo]`.
-- Cada miembro: `[índice de persona, índices de roles observados, años observados]`.
+  unidades canónicas, miembros, años, denominaciones originales de unidad, tipo, coberturas]`.
+- Cada miembro: `[índice de persona, índices de roles observados, años observados, observaciones]`.
+  Cada observación guarda `[año, cobertura, índice de rol]`.
 - `edges`: `[índice persona A, índice persona B, peso acumulado]`.
 - `meta`: recuentos, sumas de control, años, escala de roles, fuentes y SHA-256 de
   los archivos de entrada y `projectTypeWeights` con los multiplicadores de nodos
   y conexiones por tipo. `roles` y `units` son los catálogos de índices;
   `types` contiene los tipos presentes. La clave del proyecto es `(tipo, código)`.
 
-Para años o grupos nuevos, ejecutar primero la notebook, luego el generador de
-datos y el layout. El README contiene los comandos. Se deben agregar las fuentes
-anuales al catálogo. Para incorporar otro financiamiento, informar `Tipo de proyecto`,
-definir ambos multiplicadores y agregarlo a `TIPOS_INCLUIDOS` en la notebook. No se
-asignan automáticamente pesos a PIP, PICT o PRII. Las fuentes de otros tipos deben
-declarar `project_type` en el catálogo. Ver [modelo de datos](modelo_datos.md).
+Para incorporar fuentes nuevas, registrarlas en los índices de `raw/` y `clean/`.
+Ejecutar `python scripts/actualizar_bases.py` para consolidar los datos, calcular
+el grafo y regenerar el visor. Para incorporar otro financiamiento, informar
+`Tipo de proyecto` en los CSV, definir ambos multiplicadores y agregarlo a
+`TIPOS_INCLUIDOS` en la notebook del grafo. [Modelo de datos](modelo_datos.md).
 
-## Cobertura y esquema web 3
-
-La base tiene once columnas: se agrega `fuente_completa` (completa / sólo dirección y codirección). En el JSON cada proyecto incorpora coberturas en project[7]; cada miembro agrega observaciones [año,cobertura,rol] en member[3]. El filtro usa esa observación para no trasladar integrantes o roles de una fuente completa a otra parcial. Ver [actualización local](actualizacion_local.md). Los recuentos y rangos actuales se calculan desde los datos al cargar el visor.
+Los filtros de cobertura y rol usan la misma observación. Así se asigna a
+cada cobertura el rol registrado por la fuente. [Flujo de actualización](actualizacion_local.md).

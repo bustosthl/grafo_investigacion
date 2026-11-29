@@ -1,10 +1,8 @@
 {
-  "fecha_utc": "20261110T134500621299Z",
-  "archivo_base": "C:\\Users\\tomas.bustos\\Documents\\personal\\uba\\grafo_investigacion\\output\\xlsx\\UBACYT-consolidado-2021-2022-2023.xlsx",
-  "hoja": "Datos",
-  "hash_base_entrada": "b4b92d7143c66549a0c8241eb02e2259026ab2d93b8f271cd21ba8dd53b6ae3b",
-  "hash_base_salida": "b4b92d7143c66549a0c8241eb02e2259026ab2d93b8f271cd21ba8dd53b6ae3b",
-  "respaldo": null,
+  "fecha_utc": "20261129T001757757409Z",
+  "archivo_base": "bases/generadas/base_consolidada.csv",
+  "hash_base_entrada": "6dc474c2d076164e6e73d963732b1f38cd467937322882f21edbb9ee93779cb8",
+  "hash_base_salida": "6dc474c2d076164e6e73d963732b1f38cd467937322882f21edbb9ee93779cb8",
   "filas_entrada": 46919,
   "duplicados_eliminados": 0,
   "filas_base_limpia": 46919,
@@ -49,7 +47,8 @@
     "Página PDF",
     "Fila en página",
     "Tipo de proyecto",
-    "fuente_completa"
+    "fuente_completa",
+    "id_fuente"
   ],
   "clave_duplicados": [
     "Año del listado",
@@ -60,8 +59,16 @@
     "Título del proyecto",
     "Unidad académica",
     "Tipo de proyecto",
-    "fuente_completa"
+    "fuente_completa",
+    "id_fuente"
   ],
+  "filas_por_fuente": {
+    "UBACYT-PDE-proyectos-vigentes-2021": 14961,
+    "UBACYT-PDE-PIUBAS-proyectos-vigentes-2022": 14536,
+    "UBACYT-proyectos-vigentes-2023": 13671,
+    "UBACYT-proyectos-vigentes-2024-02-26": 1900,
+    "UBACYT-proyectos-vigentes-2026-08-31": 1851
+  },
   "tipos_presentes": {
     "UBACYT": 44664,
     "PDE": 2069,
@@ -83,7 +90,6 @@
   "sha256_conexiones": "53c479b9a87888736c093ecf2934ad0088048b56cbee69623c33c4501deac08c",
   "versiones": {
     "python": "3.12.14",
-    "pandas": "3.0.1",
-    "openpyxl": "3.1.5"
+    "pandas": "3.0.1"
   }
 }

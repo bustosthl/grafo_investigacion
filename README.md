@@ -43,36 +43,31 @@ pnpm dev
 ```
 
 Abrir la URL que imprime Vite, que termina en `/grafo_investigacion/`.
-El JSON con los datos y las posiciones ya está incluido para explorar localmente.
-La publicación utiliza los CSV y ese JSON. El Excel consolidado se mantiene como
-entrada local y no forma parte del repositorio público.
+El visor puede abrirse con los datos y las posiciones incluidas en el repositorio.
+La publicación utiliza el JSON del visor y los resultados del grafo.
 
 ## Actualizar las bases
 
-1. Ubicar el Excel de trabajo local en
-   `output/xlsx/UBACYT-consolidado-2021-2022-2023.xlsx` e incorporar los años nuevos,
-   manteniendo las once columnas de la hoja `Datos`, incluidas **Tipo de proyecto** y **fuente_completa**.
-   La base histórica de nueve columnas se migra una sola vez con
-   `python scripts/migrate_project_types.py`; crea respaldo y verifica todas las celdas originales.
-2. Actualizar `fuentes-ubacyt.json` con las fuentes de los nuevos listados.
-3. Instalar `requirements-grafos.txt` y ejecutar toda la notebook
-   [notebooks/ubacyt_grafo.ipynb](notebooks/ubacyt_grafo.ipynb).
-4. Reconstruir los datos y posiciones del visor:
+1. Guardar el archivo original en `bases/raw/` y registrarlo en su `index.csv`.
+2. Para incorporar la fuente, preparar y revisar manualmente un CSV en `bases/clean/`
+   con el mismo nombre base que el original. Registrar la limpieza en
+   `bases/clean/index.csv` y marcar la fuente como `incorporada` en `raw/index.csv`.
+3. Instalar `requirements-grafos.txt` y ejecutar desde la raíz del proyecto:
 
 ```sh
-python scripts/build_web_data.py
-python scripts/validate_web_data.py
-cd web
-pnpm layout
-pnpm test
-pnpm build
-pnpm preview
+python -m pip install -r requirements-grafos.txt
+python scripts/actualizar_bases.py
 ```
 
-`build_web_data.py --excel ruta/al/consolidado.xlsx` admite otro nombre de archivo.
-La notebook permite cambiar `RUTA_EXCEL` o definir la variable `GRAFO_EXCEL` con esa ruta.
+El actualizador ejecuta [consolidar_bases.ipynb](notebooks/consolidar_bases.ipynb),
+que une los CSV de `clean/` con una columna `id_fuente`, y luego
+[ubacyt_grafo.ipynb](notebooks/ubacyt_grafo.ipynb), que calcula los nodos y las conexiones.
+También regenera los datos y las posiciones del visor, verifica la red, ejecuta las
+pruebas y compila la página.
+
+Para regenerar el visor con otro consolidado, usar `build_web_data.py --csv ruta/al/consolidado.csv`.
 Si se usan equivalencias de personas en `ALIAS_PERSONAS`, pasarlas también mediante
-`--aliases ruta/aliases.json`. Las unidades académicas nuevas requieren revisar sus
+`--aliases ruta/aliases.json` al regenerar el visor. Las unidades académicas nuevas requieren revisar sus
 equivalencias. Para otros financiamientos, completar `Tipo de proyecto` en cada
 fila, definir los multiplicadores de nodos y conexiones y agregarlos a los tipos
 incluidos en la notebook. Actualmente solo se incluye UBACYT (1 y 1); no se han
@@ -110,14 +105,15 @@ que la ejecución del workflow haya terminado correctamente.
 
 ## Datos y documentación
 
-- Excel consolidado: entrada de trabajo local, fuera del repositorio público.
-- [Nodos](output/grafos/ubacyt/nodos_ubacyt.csv) y [conexiones](output/grafos/ubacyt/conexiones_ubacyt.csv).
+- `bases/raw/` y `bases/clean/` guardan los originales, los CSV revisados y sus índices locales.
+- `bases/generadas/base_consolidada.csv` contiene la unión de las fuentes incorporadas.
+- [Nodos](bases/generadas/grafo/nodos.csv), [conexiones](bases/generadas/grafo/conexiones.csv)
+  y [resumen de ejecución](bases/generadas/grafo/ultima_ejecucion.json) son los resultados versionados.
 - [Criterios del grafo](docs/criterios_grafo_ubacyt.md) y [criterios del visor](docs/visor_web.md).
-- [Catálogo de fuentes oficiales](fuentes-ubacyt.json).
 
-Los PDF originales se enlazan en el catálogo y en el visor; los respaldos,
-auditorías y dependencias locales quedan fuera del repositorio.
+El visor enlaza las fuentes utilizadas. Los originales, los CSV por fuente, el
+consolidado, las auditorías detalladas y los respaldos quedan en la copia local.
 
 ## Actualización con doble clic
 
-Ver [accesos locales, ejecución de la notebook y cobertura](docs/actualizacion_local.md). El consolidado mantiene su nombre histórico 2021–2023 y ahora integra también los cortes 2024 y 2026. No se incorporó un listado 2025 sin fuente verificable.
+Ver [accesos locales, ejecución de las notebooks y cobertura](docs/actualizacion_local.md).

@@ -2,21 +2,21 @@
 
 ## Base y duplicados
 
-La entrada es la hoja `Datos` del Excel consolidado. Se conserva un respaldo
-íntegro antes de modificarlo. Se eliminan solo copias que coincidan exactamente
-en año del listado, código de proyecto, convocatoria, integrante, rol, título,
-unidad académica, `Tipo de proyecto` y `fuente_completa`. Se ignoran únicamente `Página PDF` y `Fila en página` para
-detectar esas copias, según el criterio confirmado por el usuario.
+La entrada es `bases/generadas/base_consolidada.csv`, que reúne los CSV de
+`bases/clean/` y agrega `id_fuente`. Para calcular el grafo, se eliminan en
+memoria las copias que coinciden exactamente en fuente, año del listado, código
+de proyecto, convocatoria, integrante, rol, título, unidad académica,
+`Tipo de proyecto` y `fuente_completa`. La comparación omite `Página PDF` y
+`Fila en página`.
 
-Se conserva la primera aparición y sus referencias al PDF. No se normalizan
-espacios, mayúsculas o saltos de línea para decidir si una fila es duplicada.
-Las filas eliminadas se guardan en la auditoría de cada ejecución. El mismo
-registro en otro año se conserva en la base. La notebook modifica el Excel
-original solo cuando hay duplicados; un respaldo existente nunca se reemplaza.
+Se conserva la primera aparición con sus referencias originales. La comparación
+usa espacios, mayúsculas y saltos de línea tal como aparecen en la base. Las
+copias se guardan en la auditoría de cada ejecución. Los registros de distintas
+fuentes o años conservan su procedencia en el consolidado. La notebook usa el
+consolidado como entrada de solo lectura.
 
-`Control` conserva los recuentos de la extracción de los PDF originales y agrega
-las filas conservadas después de la limpieza. La base puede incluir PDE y
-PIUBAS; sus filas se conservan en el Excel, pero no integran estos grafos.
+Las filas de PDE y PIUBAS se conservan en el consolidado y se registran en el
+detalle de exclusiones, porque el grafo actual incluye sólo UBACyT.
 
 ## Personas y proyectos
 
@@ -99,54 +99,41 @@ Para incorporar otros tipos:
 3. Agregar el tipo a `TIPOS_INCLUIDOS`.
 4. Asignar puntaje a los roles nuevos que la notebook señale.
 
-El tipo se lee de la columna, no se infiere del código. La identidad compuesta
-impide mezclar dos financiamientos que usen el mismo código. PDE y PIUBAS se
-conservan en la base, excluidos de estos primeros grafos. Un tipo incluido sin
-multiplicadores genera un error visible. Si cambia la estructura del Excel, hay que actualizar la
-lista de columnas y la clave de duplicados; no se descartan columnas nuevas
-silenciosamente.
-
-La migración de la base histórica de nueve columnas se reproduce con
-`python scripts/migrate_project_types.py`. Agrega la décima columna, respalda el
-libro y comprueba que todas las celdas originales permanezcan iguales. Solo esa
-migración infiere UBACYT, PDE y PIUBAS de los códigos históricos. Si la columna
-ya existe, valida su contenido sin reescribir el libro. Las nuevas bases deben
-informarla desde su construcción. Ver [modelo de datos](modelo_datos.md).
+El valor explícito de `Tipo de proyecto` identifica el financiamiento. La
+identidad compuesta impide mezclar dos financiamientos que usen el mismo código.
+Un tipo incluido sin multiplicadores genera un error visible. Si cambia la
+estructura de los CSV, hay que actualizar el contrato de columnas y la clave
+de duplicados. [Modelo de datos](modelo_datos.md).
 
 ## Archivos y reproducción
 
-- `notebooks/ubacyt_grafo.ipynb`: proceso completo, con parámetros y resultados
-  de la ejecución. Abrir desde el proyecto o su carpeta `notebooks`.
-- `output/grafos/ubacyt/nodos_ubacyt.csv`: `Id`, `Label`, `prestigio`.
-- `output/grafos/ubacyt/conexiones_ubacyt.csv`: `Source`, `Target`, `Type`, `peso`.
-  `Type` vale `Undirected`.
-- `output/grafos/ubacyt/auditoria/<ejecución>/`: filas eliminadas, participaciones
-  persona-proyecto con su contribución, roles detectados, registros excluidos,
-  hashes y resumen de validación.
-- `output/xlsx/respaldos/`: respaldo del Excel anterior a cada limpieza que
-  elimine registros.
+- `notebooks/consolidar_bases.ipynb` reúne los CSV incorporados.
+- `notebooks/ubacyt_grafo.ipynb` genera y verifica los resultados del grafo.
+- `bases/generadas/grafo/nodos.csv` contiene `Id`, `Label` y `prestigio`.
+- `bases/generadas/grafo/conexiones.csv` contiene `Source`, `Target`, `Type` y
+  `peso`. `Type` vale `Undirected`.
+- `bases/generadas/grafo/auditoria/<ejecución>/` guarda las filas descartadas
+  del cálculo, las participaciones y su contribución, los roles detectados,
+  los registros excluidos, las huellas de los archivos y las validaciones.
+- `bases/generadas/grafo/ultima_ejecucion.json` guarda los parámetros, recuentos
+  y huellas de los archivos de la corrida más reciente.
 
 Los CSV usan coma como separador y UTF-8 con BOM. Las comas incluidas en los
 nombres se conservan entre comillas de CSV. Para que una aplicación utilice
 el peso de las conexiones, seleccionar la columna `peso` como atributo de peso.
 
 Instalar `requirements-grafos.txt` en el entorno Python elegido y seleccionar
-ese entorno en Jupyter o en el editor de notebooks. Si el archivo de entrada
-cambia de nombre, actualizar `RUTA_EXCEL`. El resto del proceso toma todos los
-años disponibles sin necesitar cambios por año.
-
-Antes de ejecutar con `BORRAR_DUPLICADOS_EN_EXCEL = True`, cerrar el consolidado
-en Microsoft Excel: Windows impide reemplazar un libro que permanezca abierto.
-La generación de grafos utiliza los datos depurados en memoria; la opción de
-escritura controla si se actualiza también el archivo de entrada.
+ese entorno en Jupyter o en el editor de notebooks. Ejecutar primero la
+consolidación y luego la notebook del grafo. El actualizador local corre las
+notebooks en ese orden. [Pasos de actualización](actualizacion_local.md).
 
 Antes de exportar se comprueban la deduplicación idempotente, la unicidad de
 las participaciones y los nodos, la ausencia de autoenlaces, la coherencia de
 los identificadores y el peso de **cada conexión** mediante la intersección
 de los proyectos de sus extremos. Se verifica que duplicar un corte anual no
 infle el grafo y se ejecutan casos pequeños con resultados conocidos. Después
-de exportar se releen los dos CSV y el Excel limpio y se comparan sus datos.
+de exportar se releen los CSV de nodos y conexiones para verificar los datos guardados.
 
-## Cobertura e importación de Excel
+## Cobertura de las fuentes
 
 Ver [actualización local y cobertura](actualizacion_local.md). La columna `fuente_completa` distingue nóminas completas y fuentes con dirección/codirección. El grafo acumula solamente personas observadas, sin imputar equipos de años anteriores.

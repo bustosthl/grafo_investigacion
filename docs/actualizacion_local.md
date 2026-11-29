@@ -5,9 +5,9 @@
 En la raíz del proyecto hay dos accesos propios de esta computadora, ignorados
 por Git junto con la carpeta `local/`:
 
-- `ACTUALIZAR_BASES.local.cmd`: importa los Excel verificados del catálogo,
-  ejecuta toda la notebook existente, reconstruye los datos web y las posiciones,
-  coteja cada nodo y arista, ejecuta las pruebas y compila la página. No publica.
+- `ACTUALIZAR_BASES.local.cmd` ejecuta las notebooks de consolidación y grafo en
+  ese orden. Reconstruye los datos web y las posiciones, coteja cada nodo y arista,
+  ejecuta las pruebas y compila la página localmente.
 - `PUBLICAR_GITHUB.local.cmd`: comprueba cuenta bustosthl, rama main y remoto,
   valida los datos, prueba y compila, confirma los cambios de archivos ya
   versionados y hace push sin forzar. GitHub Actions despliega la página.
@@ -15,33 +15,58 @@ por Git junto con la carpeta `local/`:
 
 La primera vez, ejecutar `local/CONFIGURAR_GITHUB.cmd` e iniciar sesión como
 **bustosthl**. La autorización queda en GitHub CLI, no en el repositorio.
-Si el remoto avanzó o una verificación falla, la publicación se detiene con
-un mensaje; no mezcla historiales automáticamente ni sube los Excel.
+Si el remoto avanzó o una verificación falla, la publicación se detiene con un
+mensaje. Los resultados públicos son los CSV del grafo, su resumen y los datos del visor.
 
-Cerrar el consolidado antes de actualizar. Cada ventana muestra errores y queda
+Si el consolidado CSV está abierto en Excel, cerrarlo antes de actualizar para
+que Windows permita reemplazarlo. Cada ventana muestra errores y queda
 abierta al terminar. Los procesos se ejecutan en orden y se detienen si fallan.
 Los accesos utilizan el Python disponible en esta computadora; para portarlos,
 adaptar su intérprete y preparar Python 3.12 con `requirements-grafos.txt`,
 Node 24 y las dependencias de `web`. El proceso portable también se ejecuta con
 `python scripts/actualizar_bases.py`.
 
+## Agregar y revisar fuentes
+
+1. Guardar el archivo original en `bases/raw/`. Agregar una fila a `raw/index.csv`
+   con su `id_fuente`, nombre, descripción, fecha de incorporación, URL, fecha de la
+   fuente y tipo de fecha. Usar el estado `catalogada` mientras sólo se conserve el original.
+2. Preparar manualmente el CSV homologado en `bases/clean/` cuando se apruebe la fuente.
+   Mantener el nombre base del original y las once columnas del [contrato](modelo_datos.md).
+   Guardar como CSV UTF-8, con coma como separador. Tratar los códigos como texto
+   al abrirlos o exportarlos en Excel para conservar los ceros iniciales.
+3. Registrar el CSV en `clean/index.csv` con el mismo `id_fuente`. Anotar qué se
+   corrigió o descartó, con recuentos y referencias cuando estén disponibles.
+   Marcar la fuente como `incorporada` en ambos índices.
+4. Ejecutar el actualizador. La notebook de consolidación une las fuentes limpias
+   y agrega `id_fuente` a cada fila. La notebook del grafo lee el consolidado y
+   genera los resultados en `bases/generadas/grafo/`.
+
+`bases/generadas/base_consolidada.csv` se reconstruye a partir de `clean/` cada vez
+que se actualizan las bases. Las correcciones permanentes se hacen en el CSV
+de la fuente y se anotan en su índice. Para reproducir una versión anterior,
+conservar una copia del conjunto de CSV e índices de esa versión.
+
+`bases/generadas/grafo/ultima_ejecucion.json` guarda los parámetros y recuentos
+de la corrida más reciente, las huellas SHA-256 de sus archivos y el resumen de
+las validaciones. `grafo/auditoria/` conserva el detalle local por ejecución de
+participaciones, roles, registros excluidos y control de duplicados.
+
 ## Qué significa fuente_completa
 
-La hoja Datos añade `fuente_completa`:
+La columna `fuente_completa` describe qué integrantes enumera la fuente:
 
 - `completa`: listados PDF de 2021, 2022 y 2023 con integrantes y roles.
 - `sólo dirección y codirección`: Excel oficiales con cortes 26/02/2024 y 31/08/2026.
 
-“Completa” describe el alcance publicado por la fuente, no garantiza que los
-equipos no tengan errores u omisiones. No se inventan integrantes de 2024 o 2026 a
-partir de la composición de 2023. La columna se agrega a la clave de duplicados;
-se siguen ignorando únicamente Página PDF y Fila en página.
+“Completa” describe el alcance publicado por la fuente. Los CSV conservan las
+personas efectivamente observadas en cada corte. `fuente_completa` forma parte
+de la comparación de registros, al igual que el año y `id_fuente`.
 
-El importador conserva intactos los archivos originales y todas sus filas. Separa
-codirectores únicamente por punto y coma y conserva las comas apellido/nombre.
-En las filas provenientes de Excel, Página PDF vale 0 (no corresponde) y Fila en
-página referencia la fila real del Excel original, incluida su cabecera.
-La importación es idempotente y respalda la base antes de cambiarla.
+En la extracción histórica de los dos Excel, se separaron las codirecciones
+por punto y coma y se conservaron las comas apellido/nombre. En las filas que
+provienen de Excel, `Página PDF` vale 0 y `Fila en página` indica la fila real
+del archivo original, incluida su cabecera.
 
 El filtro de cobertura selecciona observaciones persona/proyecto/rol de esa
 fuente. Si una persona sólo figura como integrante en una fuente completa,
@@ -54,15 +79,10 @@ El JSON web versión 3 conserva tipo y coberturas por proyecto, y añade a cada
 miembro observaciones `[año, cobertura, índice de rol]`. Esto permite combinar
 cobertura y rol sobre la misma observación, sin cruzar roles de distintas fuentes.
 
-## Año 2025 pendiente
+## Migración del Excel anterior
 
-Revisión del 10/11/2026: el catálogo oficial de adjuntos con búsquedas `vigentes`
-y `proyectos` no ofrece un listado anual 2025 verificable. Hay cortes 2024 y 2026.
-No se atribuyen datos de estos años a 2025. Si se consigue el archivo, registrar
-su URL, SHA-256, hoja y recuento de filas en `fuentes-ubacyt.json`; el importador
-admite entradas de nivel proyectos para 2024 y 2026 con la estructura revisada.
-
-Fuentes: https://cyt.rec.uba.ar/wp-json/wp/v2/media?search=vigentes&per_page=100
-y https://cyt.rec.uba.ar/wp-json/wp/v2/media?search=proyectos&per_page=100.
-
-El usuario confirmó que los cortes solicitados son 2024 y 2026. Se incorporan ambos; no se espera una fuente 2025 para completar esta actualización. La publicación quedó pendiente por indicación del usuario.
+El consolidado anterior tenía 46.919 filas de los cortes 2021, 2022, 2023, 2024 y
+2026. Sus filas se separaron en cinco CSV según su fuente, conservando los
+valores y las referencias originales. El Excel anterior, sus respaldos y el
+catálogo histórico `fuentes-ubacyt.json` se conservan en
+`local/respaldos/estructura_anterior_20261128/`.

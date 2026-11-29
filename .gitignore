@@ -13,15 +13,16 @@ __pycache__/
 .DS_Store
 Thumbs.db
 
-# Solo se versionan las entradas que usa la notebook y el visor.
-output/*
-!output/grafos/
-output/grafos/*
-!output/grafos/ubacyt/
-output/grafos/ubacyt/*
-!output/grafos/ubacyt/nodos_ubacyt.csv
-!output/grafos/ubacyt/conexiones_ubacyt.csv
-!output/grafos/ubacyt/ultima_ejecucion.json
+# Datos locales y resultados generados.
+/output/
+/bases/raw/
+/bases/clean/
+/bases/generadas/*
+!/bases/generadas/grafo/
+/bases/generadas/grafo/*
+!/bases/generadas/grafo/nodos.csv
+!/bases/generadas/grafo/conexiones.csv
+!/bases/generadas/grafo/ultima_ejecucion.json
 
 # Nota personal: no forma parte del sitio.
 links_interes.txt

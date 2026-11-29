@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 
 
 ROOT = Path(__file__).resolve().parents[1]
-NOTEBOOKS = ('consolidar_bases.ipynb', 'ubacyt_grafo.ipynb')
+NOTEBOOKS = ('consolidar_bases.ipynb', 'armar_grafo.ipynb')
 
 
 def ejecutar_notebooks():

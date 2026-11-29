@@ -5,7 +5,7 @@ import hashlib
 import os
 import re
 from pathlib import Path
-from tempfile import NamedTemporaryFile
+from tempfile import TemporaryDirectory
 
 
 COLUMNAS_CLEAN = [
@@ -15,6 +15,13 @@ COLUMNAS_CLEAN = [
 ]
 COLUMNA_FUENTE = "id_fuente"
 COLUMNAS_CONSOLIDADAS = COLUMNAS_CLEAN + [COLUMNA_FUENTE]
+CLAVE_DUPLICADOS = [
+    columna for columna in COLUMNAS_CONSOLIDADAS
+    if columna not in {"Página PDF", "Fila en página"}
+]
+COLUMNAS_AUDITORIA = COLUMNAS_CONSOLIDADAS + [
+    "Página PDF conservada", "Fila en página conservada",
+]
 COLUMNAS_INDICE_RAW = [
     COLUMNA_FUENTE, "archivo", "descripcion", "fecha_incorporacion",
     "url", "tipo_fecha", "fecha_fuente", "estado", "sha256",
@@ -122,47 +129,75 @@ def validar_fila(fila, lugar):
 
 
 def consolidar_bases(raiz: Path):
-    """Valida los índices y escribe la unión en el orden de clean/index.csv."""
+    """Consolida los CSV y registra las copias exactas descartadas por fuente."""
     bases = raiz / "bases"
     clean = bases / "clean"
     fuentes = validar_catalogos(bases / "raw", clean)
     destino = bases / "generadas" / "base_consolidada.csv"
+    auditoria = destino.parent / "auditoria_consolidacion" / "duplicados.csv"
     destino.parent.mkdir(parents=True, exist_ok=True)
-    temporal = None
+    auditoria.parent.mkdir(exist_ok=True)
     conteos = {}
-    try:
-        with NamedTemporaryFile(
-            mode="w", encoding="utf-8-sig", newline="", dir=destino.parent,
-            prefix="base_consolidada.", suffix=".tmp", delete=False,
-        ) as archivo:
-            temporal = Path(archivo.name)
+    with TemporaryDirectory(prefix="consolidacion.", dir=destino.parent) as carpeta_temporal:
+        base_temporal = Path(carpeta_temporal) / destino.name
+        reporte_temporal = Path(carpeta_temporal) / auditoria.name
+        with (
+            base_temporal.open("w", encoding="utf-8-sig", newline="") as archivo,
+            reporte_temporal.open("w", encoding="utf-8-sig", newline="") as reporte,
+        ):
             escritor = csv.DictWriter(archivo, COLUMNAS_CONSOLIDADAS)
+            duplicados = csv.DictWriter(reporte, COLUMNAS_AUDITORIA)
             escritor.writeheader()
+            duplicados.writeheader()
             for identificador, fuente in fuentes.items():
                 ruta = clean / fuente["archivo"]
                 cantidad = 0
+                vistas = {}
                 for numero, fila in leer_csv(ruta, COLUMNAS_CLEAN, encabezado_exacto=True):
                     validar_fila(fila, f"{ruta}, línea {numero}")
-                    escritor.writerow({**fila, COLUMNA_FUENTE: identificador})
                     cantidad += 1
+                    fila[COLUMNA_FUENTE] = identificador
+                    clave = tuple(fila[columna] for columna in CLAVE_DUPLICADOS)
+                    conservada = vistas.get(clave)
+                    if conservada is None:
+                        vistas[clave] = (fila["Página PDF"], fila["Fila en página"])
+                        escritor.writerow(fila)
+                    else:
+                        pagina, posicion = conservada
+                        duplicados.writerow({
+                            **fila,
+                            "Página PDF conservada": pagina,
+                            "Fila en página conservada": posicion,
+                        })
                 esperadas = fuente["filas_salida"].strip()
                 if esperadas and (not esperadas.isdecimal() or cantidad != int(esperadas)):
                     raise ValueError(f"{ruta}: se leyeron {cantidad} filas; clean/index.csv indica {esperadas!r}.")
-                conteos[identificador] = cantidad
-        total = sum(conteos.values())
+                conteos[identificador] = {
+                    "leidas": cantidad,
+                    "conservadas": len(vistas),
+                    "duplicadas": cantidad - len(vistas),
+                }
+        total = sum(fuente["conservadas"] for fuente in conteos.values())
         if not total:
             raise ValueError("Las fuentes incorporadas no contienen filas.")
-        os.replace(temporal, destino)
-    finally:
-        if temporal is not None:
-            temporal.unlink(missing_ok=True)
-    return {"archivo": destino, "total_filas": total, "fuentes": conteos}
+        os.replace(base_temporal, destino)
+        os.replace(reporte_temporal, auditoria)
+    return {
+        "archivo": destino,
+        "auditoria": auditoria,
+        "total_filas": total,
+        "total_duplicadas": sum(fuente["duplicadas"] for fuente in conteos.values()),
+        "fuentes": conteos,
+    }
 
 
 def imprimir_resumen(resumen):
-    for identificador, cantidad in resumen["fuentes"].items():
-        print(f"{identificador}: {cantidad} filas")
+    for identificador, conteo in resumen["fuentes"].items():
+        print(f"{identificador}: {conteo['leidas']} leídas, "
+              f"{conteo['conservadas']} conservadas, {conteo['duplicadas']} duplicadas")
     print(f"Total consolidado: {resumen['total_filas']} filas de {len(resumen['fuentes'])} fuentes")
+    print(f"Copias exactas descartadas: {resumen['total_duplicadas']}")
+    print(f"Auditoría de duplicados: {resumen['auditoria']}")
     print(f"Archivo: {resumen['archivo']}")
 
 

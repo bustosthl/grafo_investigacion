@@ -25,7 +25,8 @@ def api(path, method='GET', body=None, check=True):
 
 RUTAS_LOCALES = (
     'output/xlsx', 'output/pdf', 'bases/raw', 'bases/clean',
-    'bases/generadas/base_consolidada.csv', 'bases/generadas/grafo/auditoria', 'local',
+    'bases/generadas/base_consolidada.csv', 'bases/generadas/auditoria_consolidacion',
+    'bases/generadas/grafo/auditoria', 'local',
     ':(glob)**/*.local.cmd',
 )
 

@@ -1,13 +1,13 @@
 {
-  "fecha_utc": "20261129T001757757409Z",
+  "fecha_utc": "20261129T003156237081Z",
   "archivo_base": "bases/generadas/base_consolidada.csv",
-  "hash_base_entrada": "6dc474c2d076164e6e73d963732b1f38cd467937322882f21edbb9ee93779cb8",
-  "hash_base_salida": "6dc474c2d076164e6e73d963732b1f38cd467937322882f21edbb9ee93779cb8",
-  "filas_entrada": 46919,
+  "hash_base_entrada": "3c578cabb343730ef873ec778f3d2e8d4350d2f71356b907883bf8927c79a5f5",
+  "hash_base_salida": "3c578cabb343730ef873ec778f3d2e8d4350d2f71356b907883bf8927c79a5f5",
+  "filas_entrada": 49128,
   "duplicados_eliminados": 0,
-  "filas_base_limpia": 46919,
-  "filas_grafo": 44664,
-  "filas_otros_programas": 2255,
+  "filas_base_limpia": 49128,
+  "filas_grafo": 46599,
+  "filas_otros_programas": 2529,
   "anios": [
     2021,
     2022,
@@ -66,13 +66,18 @@
     "UBACYT-PDE-proyectos-vigentes-2021": 14961,
     "UBACYT-PDE-PIUBAS-proyectos-vigentes-2022": 14536,
     "UBACYT-proyectos-vigentes-2023": 13671,
+    "UBACYT-proyectos-vigentes-2021-06": 2054,
     "UBACYT-proyectos-vigentes-2024-02-26": 1900,
-    "UBACYT-proyectos-vigentes-2026-08-31": 1851
+    "UBACYT-proyectos-vigentes-2026-08-31": 1851,
+    "Cartelera-proyectos-Sociologia-2024": 113,
+    "UBACYT-PDTS-programacion-2014-2017-resumenes": 42
   },
   "tipos_presentes": {
-    "UBACYT": 44664,
-    "PDE": 2069,
-    "PIUBAS": 186
+    "UBACYT": 46599,
+    "PDE": 2248,
+    "PIUBAS": 186,
+    "PRI-FSOC": 53,
+    "PDTS": 42
   },
   "criterio_rol_persona_proyecto": "máximo puntaje observado",
   "identidad_persona": "NFC + mayúsculas + espacios normalizados, conservando tildes y puntuación; alias explícitos",
@@ -84,9 +89,9 @@
     "conexiones_cotejadas": 119769,
     "nodos_aislados": 39
   },
-  "suma_prestigio": 76560.0,
+  "suma_prestigio": 76565.0,
   "suma_pesos_conexiones": 138406.0,
-  "sha256_nodos": "1931107c2c3e4e23f792b592fc0921c270b26937ba7606de5fa6dbb4d05fb329",
+  "sha256_nodos": "a2198dff0ad8fd428503a533dd77b367e9f64c4987b8dfd326b552d8be58e650",
   "sha256_conexiones": "53c479b9a87888736c093ecf2934ad0088048b56cbee69623c33c4501deac08c",
   "versiones": {
     "python": "3.12.14",

@@ -3,19 +3,20 @@
 ## Base y duplicados
 
 La entrada es `bases/generadas/base_consolidada.csv`, que reúne los CSV de
-`bases/clean/` y agrega `id_fuente`. Para calcular el grafo, se eliminan en
-memoria las copias que coinciden exactamente en fuente, año del listado, código
+`bases/clean/` y agrega `id_fuente`. La consolidación descarta las copias que
+coinciden exactamente en fuente, año del listado, código
 de proyecto, convocatoria, integrante, rol, título, unidad académica,
 `Tipo de proyecto` y `fuente_completa`. La comparación omite `Página PDF` y
 `Fila en página`.
 
 Se conserva la primera aparición con sus referencias originales. La comparación
-usa espacios, mayúsculas y saltos de línea tal como aparecen en la base. Las
-copias se guardan en la auditoría de cada ejecución. Los registros de distintas
-fuentes o años conservan su procedencia en el consolidado. La notebook usa el
-consolidado como entrada de solo lectura.
+usa espacios, mayúsculas y saltos de línea tal como aparecen en la base.
+`auditoria_consolidacion/duplicados.csv` guarda las copias y las referencias
+conservadas. Los registros de distintas fuentes o años conservan su procedencia.
+La notebook del grafo vuelve a comprobar la misma clave y lee el consolidado
+sin modificarlo.
 
-Las filas de PDE y PIUBAS se conservan en el consolidado y se registran en el
+Las filas de otros programas se conservan en el consolidado y se registran en el
 detalle de exclusiones, porque el grafo actual incluye sólo UBACyT.
 
 ## Personas y proyectos
@@ -108,7 +109,7 @@ de duplicados. [Modelo de datos](modelo_datos.md).
 ## Archivos y reproducción
 
 - `notebooks/consolidar_bases.ipynb` reúne los CSV incorporados.
-- `notebooks/ubacyt_grafo.ipynb` genera y verifica los resultados del grafo.
+- `notebooks/armar_grafo.ipynb` genera y verifica los resultados del grafo.
 - `bases/generadas/grafo/nodos.csv` contiene `Id`, `Label` y `prestigio`.
 - `bases/generadas/grafo/conexiones.csv` contiene `Source`, `Target`, `Type` y
   `peso`. `Type` vale `Undirected`.

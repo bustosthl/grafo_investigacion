@@ -6,7 +6,7 @@ La notebook de consolidación agrega `id_fuente` como duodécima columna.
 
 | Columna | Criterio |
 | --- | --- |
-| Año del listado | Año entero del corte o fuente, no necesariamente año de aprobación. |
+| Año del listado | Año entero del corte o fuente. Para un período histórico, usar el año de inicio y conservar el período en `Convocatoria`. |
 | Código proyecto | Texto completo; conservar ceros iniciales. |
 | Convocatoria | Denominación original, si está informada. |
 | Integrante | Nombre completo de la persona. |
@@ -49,8 +49,12 @@ participaciones en el CSV. Si se informa `filas_salida`, debe coincidir con
 la cantidad de filas del CSV.
 
 `notebooks/consolidar_bases.ipynb` valida los índices y los CSV homologados.
-Escribe `bases/generadas/base_consolidada.csv` preservando todas sus filas e
-identificando el original con `id_fuente`. `fuente_completa` describe cobertura
+Escribe `bases/generadas/base_consolidada.csv` e identifica el original con
+`id_fuente`. Conserva la primera aparición de las filas que coinciden en toda
+la información salvo página y fila de origen, dentro de la misma fuente. La
+auditoría `bases/generadas/auditoria_consolidacion/duplicados.csv` registra cada
+copia descartada junto con las referencias de la fila conservada. Las filas de
+`clean/` se preservan. `fuente_completa` describe cobertura
 y puede tener el mismo valor para muchas fuentes. La pareja `id_fuente` y las
 referencias de página y fila permiten volver al registro original.
 
@@ -73,9 +77,11 @@ incluyen permanecen en la base y en la auditoría de exclusiones.
 ## Base histórica
 
 La migración inicial separó las 46.919 participaciones del Excel por fuente y
-mantuvo las once columnas existentes. Los resultados publicados corresponden a
-UBACyT. Los registros de PDE y PIUBAS quedan en el consolidado y en el detalle de
-exclusiones de la notebook del grafo. El Excel anterior y sus respaldos se
+mantuvo las once columnas existentes. Se incorporaron luego el Excel de junio
+de 2021, la cartelera de Sociología de 2024 y las fichas de PDTS de la programación
+2014–2017. El grafo se calcula con UBACyT. Los registros de PDE, PIUBAS, PDTS y
+PRI-FSOC figuran en el consolidado y en la auditoría de exclusiones.
+El Excel anterior y sus respaldos se
 conservan en `local/respaldos/estructura_anterior_20261128/`.
 
 ## Esquema web 2

@@ -60,8 +60,9 @@ python scripts/actualizar_bases.py
 ```
 
 El actualizador ejecuta [consolidar_bases.ipynb](notebooks/consolidar_bases.ipynb),
-que une los CSV de `clean/` con una columna `id_fuente`, y luego
-[ubacyt_grafo.ipynb](notebooks/ubacyt_grafo.ipynb), que calcula los nodos y las conexiones.
+que une los CSV de `clean/` con una columna `id_fuente` y audita las copias exactas
+dentro de cada fuente. Después ejecuta [armar_grafo.ipynb](notebooks/armar_grafo.ipynb),
+que calcula los nodos y las conexiones.
 También regenera los datos y las posiciones del visor, verifica la red, ejecuta las
 pruebas y compila la página.
 
@@ -106,7 +107,8 @@ que la ejecución del workflow haya terminado correctamente.
 ## Datos y documentación
 
 - `bases/raw/` y `bases/clean/` guardan los originales, los CSV revisados y sus índices locales.
-- `bases/generadas/base_consolidada.csv` contiene la unión de las fuentes incorporadas.
+- `bases/generadas/base_consolidada.csv` contiene la unión depurada de las fuentes incorporadas.
+- `bases/generadas/auditoria_consolidacion/duplicados.csv` documenta las copias descartadas.
 - [Nodos](bases/generadas/grafo/nodos.csv), [conexiones](bases/generadas/grafo/conexiones.csv)
   y [resumen de ejecución](bases/generadas/grafo/ultima_ejecucion.json) son los resultados versionados.
 - [Criterios del grafo](docs/criterios_grafo_ubacyt.md) y [criterios del visor](docs/visor_web.md).

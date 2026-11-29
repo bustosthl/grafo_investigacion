@@ -38,9 +38,9 @@ Node 24 y las dependencias de `web`. El proceso portable también se ejecuta con
 3. Registrar el CSV en `clean/index.csv` con el mismo `id_fuente`. Anotar qué se
    corrigió o descartó, con recuentos y referencias cuando estén disponibles.
    Marcar la fuente como `incorporada` en ambos índices.
-4. Ejecutar el actualizador. La notebook de consolidación une las fuentes limpias
-   y agrega `id_fuente` a cada fila. La notebook del grafo lee el consolidado y
-   genera los resultados en `bases/generadas/grafo/`.
+4. Ejecutar el actualizador. `consolidar_bases.ipynb` une las fuentes limpias,
+   conserva su `id_fuente` y verifica duplicados. `armar_grafo.ipynb` lee el
+   consolidado y genera los resultados en `bases/generadas/grafo/`.
 
 `bases/generadas/base_consolidada.csv` se reconstruye a partir de `clean/` cada vez
 que se actualizan las bases. Las correcciones permanentes se hacen en el CSV
@@ -51,13 +51,17 @@ conservar una copia del conjunto de CSV e índices de esa versión.
 de la corrida más reciente, las huellas SHA-256 de sus archivos y el resumen de
 las validaciones. `grafo/auditoria/` conserva el detalle local por ejecución de
 participaciones, roles, registros excluidos y control de duplicados.
+La auditoría de la consolidación se actualiza en
+`bases/generadas/auditoria_consolidacion/duplicados.csv`.
 
 ## Qué significa fuente_completa
 
 La columna `fuente_completa` describe qué integrantes enumera la fuente:
 
 - `completa`: listados PDF de 2021, 2022 y 2023 con integrantes y roles.
-- `sólo dirección y codirección`: Excel oficiales con cortes 26/02/2024 y 31/08/2026.
+- `sólo dirección y codirección`: Excel oficiales de junio de 2021, febrero de
+  2024 y agosto de 2026, cartelera de Sociología de 2024 y fichas de PDTS de
+  la programación 2014–2017. Las fichas de PDTS sólo enumeran a directores.
 
 “Completa” describe el alcance publicado por la fuente. Los CSV conservan las
 personas efectivamente observadas en cada corte. `fuente_completa` forma parte

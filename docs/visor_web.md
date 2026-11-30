@@ -142,5 +142,6 @@ el grafo y regenerar el visor. Para incorporar otro financiamiento, informar
 `Tipo de proyecto` en los CSV, definir ambos multiplicadores y agregarlo a
 `TIPOS_INCLUIDOS` en la notebook del grafo. [Modelo de datos](modelo_datos.md).
 
-Los filtros de cobertura y rol usan la misma observación. Así se asigna a
-cada cobertura el rol registrado por la fuente. [Flujo de actualización](actualizacion_local.md).
+El selector ofrece **Completa** y **Parcial**. **Parcial** reúne los listados de
+dirección y codirección y los demás listados parciales. Los filtros de cobertura
+y rol usan la misma observación. [Flujo de actualización](actualizacion_local.md).

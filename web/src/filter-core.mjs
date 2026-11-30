@@ -1,6 +1,10 @@
 // Esquema compacto documentado en docs/visor_web.md. Sin dependencias del DOM.
 export const normalizeSearch = value => String(value ?? '').normalize('NFD').replace(/\p{M}/gu,'').toLocaleLowerCase('es').replace(/\s+/g,' ').trim();
 
+export const expandCoverageSelection = values => values.flatMap(value =>
+  value === 'parcial' ? [value, 'sólo dirección y codirección'] : [value]
+);
+
 export function getThresholdLimits(data) {
   return data.nodes.reduce((limits,node)=>({
     maxConnections:Math.max(limits.maxConnections,node[3]),

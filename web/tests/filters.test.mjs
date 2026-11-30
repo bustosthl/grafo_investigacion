@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
-import {filterGraph,normalizeSearch,getThresholdLimits} from '../src/filter-core.mjs';
+import {expandCoverageSelection,filterGraph,normalizeSearch,getThresholdLimits} from '../src/filter-core.mjs';
 
 const fixture={meta:{edgeMultiplier:1},roles:['DIRECTOR','ESTUDIANTE','SIN ROL'],units:['Sociales','Exactas'],
   nodes:[['a','ANA PÉREZ',6,3,4,2],['b','BETO',2,3,4,2],['c','CARLA',1,2,2,1],['d','DIEGO',6,2,2,1]],
@@ -125,4 +125,8 @@ test('cobertura y rol coinciden en la misma observación, sin trasladar equipos'
  assert.deepEqual(filterGraph(d,{coverages:['completa','sólo dirección y codirección']}).nodes,[0,1,2]);
  assert.deepEqual(filterGraph(d,{coverages:['parcial'],roles:['1']}).nodes,[1]);
  assert.deepEqual(filterGraph(d,{coverages:['parcial'],roles:['0']}).nodes,[]);
+ const partial=expandCoverageSelection(['parcial']);
+ assert.deepEqual(filterGraph(d,{coverages:partial}).nodes,[0,1,2]);
+ assert.deepEqual(filterGraph(d,{coverages:partial,roles:['0']}).nodes,[0,2]);
+ assert.deepEqual(filterGraph(d,{coverages:partial,roles:['1']}).nodes,[1]);
 });

@@ -75,12 +75,12 @@ por punto y coma y se conservaron las comas apellido/nombre. En las filas que
 provienen de Excel, `Página PDF` vale 0 y `Fila en página` indica la fila real
 del archivo original, incluida su cabecera.
 
-El filtro de cobertura selecciona observaciones persona/proyecto/rol de esa
-fuente. Si una persona sólo figura como integrante en una fuente completa,
-no aparece por ese motivo al seleccionar sólo dirección y codirección. La red
-filtrada recalcula conexiones; el prestigio y los mínimos siguen siendo globales.
-Las fuentes parciales producen equipos y colaboraciones incompletos: la ausencia
-de una persona no demuestra que haya abandonado un proyecto.
+En el visor, **Completa** selecciona las nóminas de integrantes y **Parcial**
+agrupa `parcial` y `sólo dirección y codirección`. El filtro selecciona
+observaciones de persona, proyecto y rol según la cobertura de su fuente.
+La red filtrada recalcula conexiones. El prestigio y los mínimos siguen
+siendo globales. Las fuentes parciales reflejan el subconjunto publicado
+de cada equipo.
 
 El JSON web versión 3 conserva tipo y coberturas por proyecto, y añade a cada
 miembro observaciones `[año, cobertura, índice de rol]`. Esto permite combinar

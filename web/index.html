@@ -22,7 +22,11 @@
       <form id="filters" autocomplete="off">
         <label for="project-type">Tipo de proyecto</label><div id="project-type-filter" class="multi-filter"></div>
         <label for="coverage">Cobertura de la fuente</label><div id="coverage-filter" class="multi-filter"></div>
-        <label for="unit">Unidad académica</label><div id="unit-filter" class="multi-filter"></div>
+        <p class="multi-help coverage-help" id="coverage-help">
+          <strong>Completa</strong> incluye la nómina publicada de integrantes.<br />
+          <strong>Parcial</strong> incluye dirección y codirección u otra parte del equipo.
+        </p>
+        <label for="unit">Radicación del proyecto</label><div id="unit-filter" class="multi-filter"></div>
         <label for="role">Rol en el proyecto</label><div id="role-filter" class="multi-filter"></div>
         <p class="multi-help">Podés seleccionar varias opciones. Sin selección se incluyen todas.</p>
         <label for="name">Integrante</label><input id="name" type="search" placeholder="Nombre o apellido" />

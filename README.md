@@ -16,8 +16,8 @@ distinto; los criterios y las limitaciones están en
 - Tamaño y color de cada nodo según su prestigio acumulado. Nombre completo como etiqueta.
 - Grosor de las aristas según su peso; color para pesos 1, 2 y 3 o más.
 - Distribuciones por colaboraciones (comunidades Louvain y ForceAtlas2 ponderado) y por centralidad de grado global.
-- Filtros de selección múltiple por tipo de proyecto, unidad académica y rol;
-  campos de integrante, código y título. OR dentro de cada desplegable, AND entre campos.
+- Filtros de selección múltiple por tipo de proyecto, cobertura, radicación y
+  rol. Campos de integrante, código y título. OR dentro de cada desplegable, AND entre campos.
 - Mínimos de conexiones y proyectos por persona, con cualquier entero del rango
   completo de la base (actualmente 0–75 colaboradores y 0–6 proyectos). Se aplican
   ambos mínimos sobre los totales acumulados; cero no restringe.

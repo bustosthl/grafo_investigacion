@@ -12,26 +12,28 @@ notebook. Compara exactamente todos los nodos y prestigios y todas las aristas y
 pesos contra los CSV. Comprueba duplicados exactos de origen, roles, IDs y fuentes.
 Las diferencias detienen el proceso. No modifica las entradas.
 
-## Unidades académicas
+## Radicación del proyecto
 
 El PDF usa 50 variantes de escritura para las 14 unidades académicas: por ejemplo,
 `FAC. DE CS. SOCIALES`, `FACULTAD DE CIENCIAS SOCIALES` y `CIENCIAS SOCIALES`.
-El desplegable agrupa equivalencias explícitas en `canonical_unit` del generador.
+El desplegable muestra la facultad, el instituto u otra unidad de radicación
+según lo que indique la fuente. Agrupa equivalencias explícitas en
+`canonical_unit` del generador.
 Se equiparan prefijos, abreviaturas, tildes y tres erratas claras: `DISSEÑO`,
 `NATURALESS` e `INGENIERÏA`. Las denominaciones originales
-se conservan por proyecto en el JSON web (`project[5]`). Una unidad desconocida
-produce un error para que se revise antes de incorporarla.
+se conservan por proyecto en el JSON web (`project[5]`). Cuando falta ese dato,
+el visor muestra **Sin radicación informada**.
 
 ## Filtros
 
-Tipo de proyecto, unidad académica y rol tienen desplegables de selección múltiple
-con casillas. Dentro de cada desplegable se usa OR: alcanza con coincidir con una
+Tipo de proyecto, cobertura, radicación y rol tienen desplegables de selección
+múltiple con casillas. Dentro de cada desplegable alcanza con coincidir con una
 opción marcada. Sin opciones marcadas se incluyen todas. El botón superior de
 cada desplegable borra su selección; “Limpiar” restablece todos los campos.
 
-Los campos se combinan con AND. Tipo, unidad, código y título seleccionan **proyectos**.
+Los campos se combinan con AND. Tipo, radicación, código y título seleccionan **proyectos**.
 Los códigos y títulos admiten coincidencias parciales. Un proyecto puede tener
-versiones de título y unidad en distintos listados: cualquiera de sus versiones
+versiones de título y radicación en distintos listados. Cualquiera de sus versiones
 observadas puede coincidir. Los roles se evalúan dentro del mismo proyecto que
 pasó los demás filtros; no se trae un rol de un proyecto diferente.
 
